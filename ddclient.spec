@@ -3,8 +3,8 @@
 
 Summary:           Client to update dynamic DNS host entries
 Name:              ddclient
-Version:           3.11.2
-Release: 1%{?dist}
+Version:           4.0.0
+Release: 2%{?dist}
 License:           GPLv2+
 URL:               https://ddclient.net/
 Source0:           https://github.com/%{name}/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
@@ -122,6 +122,9 @@ fi
 
 
 %changelog
+* Sat May 10 2025 Brian Read <brianr@koozali.org> 4.0.0-2.sme
+- Move to SME11 and update to release 4.0 [SME: 12999]
+
 * Sat May 10 2025 BogusDateBot
 - Eliminated rpmbuild "bogus date" warnings due to inconsistent weekday,
   by assuming the date is correct and changing the weekday.
