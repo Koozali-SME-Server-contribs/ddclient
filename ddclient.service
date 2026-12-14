@@ -7,8 +7,7 @@ User=ddclient
 Group=ddclient
 Type=forking
 EnvironmentFile=-/etc/sysconfig/ddclient
-ExecStartPre=/bin/touch /var/cache/ddclient/ddclient.cache
-ExecStart=/usr/sbin/ddclient -file /etc/ddclient/ddclient.conf -debug -verbose -noquiet -syslog
+ExecStart=/usr/sbin/ddclient -file /etc/ddclient.conf -debug -verbose -noquiet -syslog
 
 [Install]
 WantedBy=multi-user.target

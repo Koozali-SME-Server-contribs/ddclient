@@ -4,7 +4,7 @@
 Summary:           Client to update dynamic DNS host entries
 Name:              ddclient
 Version:           4.0.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 License:           GPLv2+
 URL:               https://ddclient.net/
 Source0:           https://github.com/%{name}/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
@@ -43,11 +43,16 @@ the failed updates and sending update status to syslog and through e-mail.
 
 %prep
 %setup -q
-# Move pid file location for running as non-root.
-sed -e 's|/var/run/ddclient.pid|%{rundir}/%{name}.pid|' \
-    -i ddclient.conf.in
-# Send less mail by default, eg. not on every shutdown.
-sed -e 's|^mail=|#mail=|' -i ddclient.conf.in
+# Move pid/cache file locations for running as non-root. Upstream 4.0.0 uses
+# a @runstatedir@ placeholder in ddclient.conf.in, so match any pid=/cache=
+# line and assert below that the replacement (and placeholder removal) worked.
+sed -E -i \
+    -e "s|^#?[[:space:]]*pid=.*|pid=%{rundir}/%{name}.pid|" \
+    -e "s|^#?[[:space:]]*cache=.*|cache=%{cachedir}/%{name}.cache|" \
+    -e 's|^mail=|#mail=|' \
+    ddclient.conf.in
+grep -Fqx 'pid=%{rundir}/%{name}.pid' ddclient.conf.in
+! grep -qE '@[a-z_]+@' ddclient.conf.in
 # Backwards compatibility from pre-3.6.6-1
 sed -e 's|/etc/ddclient/|%{_sysconfdir}/|' -i %{name}.in
 
@@ -87,10 +92,13 @@ exit 0
 
 %post
 %systemd_post %{name}.service
-if [ $1 == 1 ]; then
-    mkdir -p %{rundir}
-    chown %{name}:%{name} %{rundir}
-fi
+mkdir -p %{cachedir} %{rundir}
+chown %{name}:%{name} %{cachedir} %{rundir}
+chmod 0700 %{cachedir}
+chmod 0755 %{rundir}
+touch %{cachedir}/%{name}.cache
+chown %{name}:%{name} %{cachedir}/%{name}.cache
+chmod 0600 %{cachedir}/%{name}.cache
 
 %preun
 %systemd_preun %{name}.service
@@ -122,6 +130,9 @@ fi
 
 
 %changelog
+* Mon Dec 14 2026 Brian Read <brianr@koozali.org> 4.0.0-3.sme
+- Fix @runstatedir@ pid placeholder (assertive %prep seds), repair cache/run dirs in %post/tmpfiles, flat -file in base unit [SME: 13907]
+
 * Sat May 10 2025 Brian Read <brianr@koozali.org> 4.0.0-2.sme
 - Move to SME11 and update to release 4.0 [SME: 12999]
 
