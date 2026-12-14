@@ -40,6 +40,10 @@ The SME-side counterparts of the fixes above live there; the two specs must land
 - **SME drops the redundant bits:** remove `-pid` from the drop-in `ExecStart` (pid only in `10Headers`, plus add explicit `cache=/var/cache/ddclient/ddclient.cache` there), drop the `ExecStartPre=touch` cache line (this package's tmpfiles/`%post` should own cache creation), and remove the cache dir/file from its spec `%install` genfilelist (currently `0700/0640 root:ddclient`, conflicting with this package's `0700/0600 ddclient:ddclient`). Its `templates.metadata` already gives the config `0640 root:ddclient` — correct, keep; only the genfilelist dir/file attrs (`0600`) contradict it.
 - **Coordination:** `smeserver-ddclient.spec` requires `ddclient >= 4.0.0-4` (11.1.0-3), so build/tag that ddclient release on koji before/with it. No panel/controller/DB changes needed — `createlinks` already wires both generated files to the update/domain events.
 
+## Pending work
+
+- **Switch to upstream's build process** (replace empty `%build`/raw `.in` copies/hand seds with `%configure` + `%make_install`): full resume details, trial results, required spec changes, `%check` BuildRequires, and the agreed baseline-vs-switched mockbuild comparison plan are in **`UPSTREAM-BUILD-SWITCH.md`** (repo root). Not yet implemented; koji tagging of 4.0.0-4 / smeserver-ddclient 11.1.0-3 is also still pending.
+
 ## Upstream bump checklist
 
 1. Replace `ddclient-<ver>.tar.gz` (keep the `Source0` basename; it's the Git-LFS-tracked file — verify with `tar tzf`, not a pointer stub), bump `Version`, reset `Release`, add a `%changelog` entry with a weekday-consistent date.
