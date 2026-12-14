@@ -1,10 +1,10 @@
 %global cachedir %{_localstatedir}/cache/ddclient
-%global rundir   %{_localstatedir}/run/ddclient
+%global rundir   %{_rundir}/%{name}
 
 Summary:           Client to update dynamic DNS host entries
 Name:              ddclient
 Version:           4.0.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 License:           GPLv2+
 URL:               https://ddclient.net/
 Source0:           https://github.com/%{name}/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
@@ -130,6 +130,9 @@ chmod 0600 %{cachedir}/%{name}.cache
 
 
 %changelog
+* Mon Dec 14 2026 Brian Read <brianr@koozali.org> 4.0.0-4.sme
+- Use /run/ddclient/ddclient.pid (via %%{_rundir}) instead of /var/run/... path, which is not always aliased [SME: 13907]
+
 * Mon Dec 14 2026 Brian Read <brianr@koozali.org> 4.0.0-3.sme
 - Fix @runstatedir@ pid placeholder (assertive %prep seds), repair cache/run dirs in %post/tmpfiles, flat -file in base unit [SME: 13907]
 

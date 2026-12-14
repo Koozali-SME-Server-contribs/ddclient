@@ -4,7 +4,7 @@ export LC_ALL=C
 
 if [ "$2" = "down" ]; then
   /sbin/ip route ls | grep -q '^default' || {
-    [ -f /var/run/ddclient/ddclient.pid ] && /usr/bin/systemctl stop ddclient.service || :
+    [ -f /run/ddclient/ddclient.pid ] && /usr/bin/systemctl stop ddclient.service || :
   } && { :; }
 fi
 
